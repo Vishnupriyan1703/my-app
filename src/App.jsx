@@ -1,35 +1,74 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tasks, setTasks] = useState([]);
+  const [taskName, setTaskName] = useState("");
+  const [priority, setPriority] = useState("Medium");
+
+  const addTask = () => {
+    if (taskName.trim() === "") return;
+    const newTask = {
+      id: Date.now(),
+      name: taskName,
+      priority,
+      completed: false,
+    };
+    setTasks([...tasks, newTask]);
+    setTaskName("");
+    setPriority("Medium");
+  };
+
+  const toggleComplete = (id) => {
+    setTasks(tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
+  };
+
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((t) => t.id !== id));
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="app-container">
+      <h1>📝 Task Manager</h1>
+
+      <div className="task-input">
+        <input
+          type="text"
+          placeholder="Enter task name..."
+          value={taskName}
+          onChange={(e) => setTaskName(e.target.value)}
+        />
+        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+        <button onClick={addTask}>Add Task</button>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+
+      <ul className="task-list">
+        {tasks.length === 0 && <p className="empty">No tasks yet</p>}
+        {tasks.map((task) => (
+          <li key={task.id} className={`task ${task.completed ? "completed" : ""}`}>
+            <div className="task-details">
+              <span className="task-name">{task.name}</span>
+              <span className={`priority ${task.priority.toLowerCase()}`}>
+                {task.priority}
+              </span>
+            </div>
+            <div className="task-actions">
+              <button onClick={() => toggleComplete(task.id)}>
+                {task.completed ? "Undo" : "Done"}
+              </button>
+              <button className="delete" onClick={() => deleteTask(task.id)}>
+                Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-export default App
+export default App;
