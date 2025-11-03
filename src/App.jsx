@@ -29,7 +29,7 @@ function App() {
 
   return (
     <div className="app-container">
-      <h1>📝 Task Manager</h1>
+      <h1>📝 Task Manager App</h1>
 
       <div className="task-input">
         <input
